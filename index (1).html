@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <title>Minhas Finanças</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; }
+        .container { max-width: 480px; margin: 0 auto; min-height: 100vh; background: white; }
+        
+        /* Login */
+        .login-screen { min-height: 100vh; background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: white; border-radius: 20px; padding: 40px 30px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .login-icon { width: 80px; height: 80px; background: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 40px; }
+        .login-box h1 { text-align: center; font-size: 28px; margin-bottom: 10px; }
+        .login-box p { text-align: center; color: #6b7280; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 16px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #2563eb; }
+        .form-group input.error { border-color: #ef4444; }
+        .error-msg { color: #ef4444; font-size: 14px; margin-top: 5px; display: none; }
+        .btn-primary { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .btn-primary:hover { background: #1d4ed8; }
+        
+        /* Header */
+        .header { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 24px; }
+        .btn-logout { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        
+        /* Content */
+        .content { padding: 20px; padding-bottom: 100px; }
+        .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
+        .balance-card { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); color: white; border: none; }
+        .balance-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .balance-amount { font-size: 36px; font-weight: bold; margin-bottom: 10px; }
+        
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card { padding: 20px; border-radius: 12px; border: 2px solid; }
+        .stat-card.green { background: #f0fdf4; border-color: #bbf7d0; }
+        .stat-card.red { background: #fef2f2; border-color: #fecaca; }
+        .stat-value { font-size: 24px; font-weight: bold; }
+        .stat-value.green { color: #16a34a; }
+        .stat-value.red { color: #dc2626; }
+        
+        /* List */
+        .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-add { background: #2563eb; color: white; border: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 20px; }
+        .item { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+        .item-info h4 { font-size: 16px; margin-bottom: 4px; }
+        .item-info p { font-size: 14px; color: #6b7280; }
+        .item-amount { font-size: 20px; font-weight: bold; }
+        .item-actions { display: flex; gap: 8px; margin-top: 5px; }
+        .btn-icon { background: none; border: none; cursor: pointer; padding: 4px; font-size: 14px; }
+        
+        /* Credit Card */
+        .credit-card { background: linear-gradient(135deg, #374151 0%, #111827 100%); color: white; padding: 20px; border-radius: 16px; margin-bottom: 15px; }
+        .card-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; padding: 10px 0; max-width: 480px; margin: 0 auto; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; padding: 8px 16px; cursor: pointer; color: #9ca3af; background: none; border: none; font-size: 12px; }
+        .nav-item.active { color: #2563eb; }
+        .nav-icon { font-size: 24px; margin-bottom: 4px; }
+        
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; z-index: 1000; }
+        .modal-content { background: white; border-radius: 20px 20px 0 0; padding: 30px 20px; max-width: 480px; width: 100%; margin: 0 auto; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn-close { background: none; border: none; font-size: 28px; cursor: pointer; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-secondary { flex: 1; padding: 12px; background: #f3f4f6; color: #374151; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .checkbox-group { display: flex; align-items: center; gap: 8px; }
+        .checkbox-group input[type="checkbox"] { width: auto; }
+        
+        /* Month Filter */
+        .month-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+        .month-btn { padding: 8px 16px; background: #f3f4f6; border: none; border-radius: 8px; white-space: nowrap; cursor: pointer; }
+        .month-btn.active { background: #2563eb; color: white; }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const SENHA_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+
+        class FinancasApp {
+            constructor() {
+                this.autenticado = sessionStorage.getItem('financas_auth') === 'true';
+                this.activeTab = 'home';
+                this.showBalance = true;
+                this.filterMonth = new Date().getMonth();
+                this.filterYear = new Date().getFullYear();
+                this.currentModal = null;
+                this.editingItem = null;
+
+                this.dados = {
+                    contas: [
+                        { id: 1, nome: 'Conta Corrente', saldo: 3500.00, tipo: 'corrente' },
+                        { id: 2, nome: 'Poupança', saldo: 8200.00, tipo: 'poupanca' }
+                    ],
+                    receitas: [
+                        { id: 1, descricao: 'Salário', valor: 5000.00, data: '2026-01-05', categoria: 'Salário', contaId: 1, recorrente: true }
+                    ],
+                    despesas: [
+                        { id: 1, descricao: 'Aluguel', valor: 1200.00, data: '2026-01-10', categoria: 'Moradia', contaId: 1, recorrente: true, pago: true },
+                        { id: 2, descricao: 'Energia Elétrica', valor: 180.00, data: '2026-01-15', categoria: 'Contas', contaId: 1, recorrente: true, pago: true },
+                        { id: 3, descricao: 'Água', valor: 85.00, data: '2026-01-15', categoria: 'Contas', contaId: 1, recorrente: true, pago: false },
+                        { id: 4, descricao: 'Internet', valor: 99.90, data: '2026-01-20', categoria: 'Contas', contaId: 1, recorrente: true, pago: true }
+                    ],
+                    cartoes: [
+                        { id: 1, nome: 'Mastercard', limite: 5000.00, fatura: 850.00, vencimento: '2026-02-10', ultimos4: '4321' }
+                    ],
+                    investimentos: [
+                        { id: 1, nome: 'Tesouro Selic', valor: 15000.00, rendimento: 2.5, tipo: 'Renda Fixa' },
+                        { id: 2, nome: 'Ações', valor: 8500.00, rendimento: -1.2, tipo: 'Renda Variável' }
+                    ]
+                };
+
+                this.loadData();
+                this.render();
+            }
+
+            async sha256(texto) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(texto);
+                const hash = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hash));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('financasData');
+                if (saved && this.autenticado) {
+                    try { this.dados = JSON.parse(saved); } catch (e) {}
+                }
+            }
+
+            saveData() {
+                localStorage.setItem('financasData', JSON.stringify(this.dados));
+            }
+
+            async handleLogin(e) {
+                e.preventDefault();
+                const senha = document.getElementById('senha').value;
+                const hash = await this.sha256(senha);
+                
+                if (hash === SENHA_HASH) {
+                    this.autenticado = true;
+                    sessionStorage.setItem('financas_auth', 'true');
+                    this.loadData();
+                    this.render();
+                } else {
+                    document.getElementById('senha').classList.add('error');
+                    document.getElementById('error-msg').style.display = 'block';
+                    document.getElementById('senha').value = '';
+                }
+            }
+
+            handleLogout() {
+                this.autenticado = false;
+                sessionStorage.removeItem('financas_auth');
+                this.render();
+            }
+
+            formatCurrency(value) {
+                return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+            }
+
+            calcularSaldoTotal() {
+                return this.dados.contas.reduce((acc, c) => acc + c.saldo, 0);
+            }
+
+            calcularInvestimentosTotal() {
+                return this.dados.investimentos.reduce((acc, i) => acc + i.valor, 0);
+            }
+
+            calcularReceitasMes() {
+                return this.dados.receitas.filter(r => {
+                    const data = new Date(r.data);
+                    return data.getMonth() === this.filterMonth && data.getFullYear() === this.filterYear;
+                }).reduce((acc, r) => acc + r.valor, 0);
+            }
+
+            calcularDespesasMes() {
+                return this.dados.despesas.filter(d => {
+                    const data = new Date(d.data);
+                    return data.getMonth() === this.filterMonth && data.getFullYear() === this.filterYear;
+                }).reduce((acc, d) => acc + d.valor, 0);
+            }
+
+            openModal(type, item = null) {
+                this.currentModal = type;
+                this.editingItem = item;
+                this.render();
+            }
+
+            closeModal() {
+                this.currentModal = null;
+                this.editingItem = null;
+                this.render();
+            }
+
+            handleSubmit(e, type) {
+                e.preventDefault();
+                const form = e.target;
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData);
+
+                if (data.valor) data.valor = parseFloat(data.valor);
+                if (data.saldo) data.saldo = parseFloat(data.saldo);
+                if (data.limite) data.limite = parseFloat(data.limite);
+                if (data.fatura) data.fatura = parseFloat(data.fatura);
+                if (data.rendimento) data.rendimento = parseFloat(data.rendimento);
+                if (data.contaId) data.contaId = parseInt(data.contaId);
+                
+                data.recorrente = form.recorrente ? form.recorrente.checked : false;
+                if (type === 'despesa' && !this.editingItem) data.pago = false;
+
+                if (this.editingItem) {
+                    const array = this.dados[type + 's'];
+                    const index = array.findIndex(i => i.id === this.editingItem.id);
+                    array[index] = { ...data, id: this.editingItem.id };
+                } else {
+                    data.id = Date.now();
+                    this.dados[type + 's'].push(data);
+                }
+
+                this.saveData();
+                this.closeModal();
+            }
+
+            deleteItem(type, id) {
+                if (confirm('Deseja realmente excluir?')) {
+                    this.dados[type + 's'] = this.dados[type + 's'].filter(i => i.id !== id);
+                    this.saveData();
+                    this.render();
+                }
+            }
+
+            togglePagamento(id) {
+                const despesa = this.dados.despesas.find(d => d.id === id);
+                if (despesa) {
+                    despesa.pago = !despesa.pago;
+                    this.saveData();
+                    this.render();
+                }
+            }
+
+            renderLogin() {
+                return `
+                    <div class="login-screen">
+                        <div class="login-box">
+                            <div class="login-icon">💰</div>
+                            <h1>Minhas Finanças</h1>
+                            <p>Acesso seguro e privado</p>
+                            <form onsubmit="app.handleLogin(event)">
+                                <div class="form-group">
+                                    <label>Senha</label>
+                                    <input type="password" id="senha" placeholder="Digite sua senha" required>
+                                    <div id="error-msg" class="error-msg">Senha incorreta</div>
+                                </div>
+                                <button type="submit" class="btn-primary">Entrar</button>
+                            </form>
+                            <p style="margin-top:20px; text-align:center; font-size:13px; color:#6b7280">
+                                🔒 Dados salvos localmente
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderHome() {
+                const despesasPendentes = this.dados.despesas.filter(d => !d.pago).slice(0, 5);
+                
+                return `
+                    <div class="card balance-card">
+                        <div class="balance-header">
+                            <span>Saldo Total</span>
+                            <button class="btn-logout" onclick="app.showBalance = !app.showBalance; app.render()">
+                                ${this.showBalance ? '👁️' : '👁️‍🗨️'}
+                            </button>
+                        </div>
+                        <div class="balance-amount">
+                            ${this.showBalance ? this.formatCurrency(this.calcularSaldoTotal()) : 'R$ ••••••'}
+                        </div>
+                        <div style="font-size:14px; opacity:0.9">
+                            Investimentos: ${this.showBalance ? this.formatCurrency(this.calcularInvestimentosTotal()) : '••••'}
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card green">
+                            <div style="font-size:14px; color:#6b7280; margin-bottom:5px">📈 Receitas</div>
+                            <div class="stat-value green">${this.formatCurrency(this.calcularReceitasMes())}</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div style="font-size:14px; color:#6b7280; margin-bottom:5px">📉 Despesas</div>
+                            <div class="stat-value red">${this.formatCurrency(this.calcularDespesasMes())}</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="list-header">
+                            <h3>💳 Contas Bancárias</h3>
+                            <button class="btn-add" onclick="app.openModal('conta')">+</button>
+                        </div>
+                        ${this.dados.contas.map(c => `
+                            <div class="item">
+                                <div class="item-info">
+                                    <h4>${c.nome}</h4>
+                                    <p>${c.tipo}</p>
+                                </div>
+                                <div style="text-align:right">
+                                    <div class="item-amount">${this.formatCurrency(c.saldo)}</div>
+                                    <div class="item-actions">
+                                        <button class="btn-icon" onclick='app.openModal("conta", ${JSON.stringify(c)})'>✏️</button>
+                                        <button class="btn-icon" onclick="app.deleteItem('conta', ${c.id})">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="card">
+                        <div class="list-header">
+                            <h3>💳 Cartões</h3>
+                            <button class="btn-add" onclick="app.openModal('cartao')">+</button>
+                        </div>
+                        ${this.dados.cartoes.map(c => `
+                            <div class="credit-card">
+                                <div class="card-header">
+                                    <div>
+                                        <div style="font-size:14px; opacity:0.8">${c.nome}</div>
+                                        <div style="font-size:18px">•••• ${c.ultimos4}</div>
+                                    </div>
+                                    <div style="font-size:32px">💳</div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:flex-end">
+                                    <div>
+                                        <div style="font-size:11px; opacity:0.7">Fatura</div>
+                                        <div style="font-size:20px; font-weight:bold">${this.formatCurrency(c.fatura)}</div>
+                                    </div>
+                                    <div style="text-align:right">
+                                        <div style="font-size:11px; opacity:0.7">Limite</div>
+                                        <div>${this.formatCurrency(c.limite)}</div>
+                                    </div>
+                                </div>
+                                <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end">
+                                    <button class="btn-icon" style="color:white" onclick='app.openModal("cartao", ${JSON.stringify(c)})'>✏️</button>
+                                    <button class="btn-icon" style="color:#fca5a5" onclick="app.deleteItem('cartao', ${c.id})">🗑️</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${despesasPendentes.length > 0 ? `
+                        <div class="card">
+                            <h3 style="margin-bottom:15px">⚠️ Despesas Pendentes</h3>
+                            ${despesasPendentes.map(d => `
+                                <div class="item" style="background:#fef2f2; border-color:#fecaca">
+                                    <div class="item-info">
+                                        <h4>${d.descricao}</h4>
+                                        <p>${new Date(d.data).toLocaleDateString('pt-BR')}</p>
+                                    </div>
+                                    <div style="text-align:right">
+                                        <div class="item-amount" style="color:#dc2626">${this.formatCurrency(d.valor)}</div>
+                                        <button class="btn-icon" style="color:#2563eb; font-size:12px" onclick="app.togglePagamento(${d.id})">
+                                            Pagar
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            renderTransacoes() {
+                const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                const receitasMes = this.dados.receitas.filter(r => {
+                    const data = new Date(r.data);
+                    return data.getMonth() === this.filterMonth && data.getFullYear() === this.filterYear;
+                });
+                const despesasMes = this.dados.despesas.filter(d => {
+                    const data = new Date(d.data);
+                    return data.getMonth() === this.filterMonth && data.getFullYear() === this.filterYear;
+                });
+
+                return `
+                    <div class="month-filter">
+                        ${meses.map((mes, idx) => `
+                            <button class="month-btn ${idx === this.filterMonth ? 'active' : ''}" 
+                                    onclick="app.filterMonth = ${idx}; app.render()">${mes}</button>
+                        `).join('')}
+                    </div>
+
+                    <div class="card" style="background:#f0fdf4; border-color:#bbf7d0">
+                        <div class="list-header">
+                            <div>
+                                <div style="font-size:14px; color:#6b7280">Receitas do mês</div>
+                                <div style="font-size:24px; font-weight:bold; color:#16a34a">
+                                    ${this.formatCurrency(this.calcularReceitasMes())}
+                                </div>
+                            </div>
+                            <button class="btn-add" style="background:#16a34a" onclick="app.openModal('receita')">+</button>
+                        </div>
+                    </div>
+
+                    ${receitasMes.length > 0 ? `
+                        <div class="card">
+                            <h3 style="margin-bottom:15px">💰 Receitas</h3>
+                            ${receitasMes.map(r => `
+                                <div class="item" style="background:#f0fdf4; border-color:#bbf7d0">
+                                    <div class="item-info">
+                                        <h4>${r.descricao}</h4>
+                                        <p>${r.categoria} • ${new Date(r.data).toLocaleDateString('pt-BR')}</p>
+                                    </div>
+                                    <div style="text-align:right">
+                                        <div class="item-amount" style="color:#16a34a">${this.formatCurrency(r.valor)}</div>
+                                        <div class="item-actions">
+                                            <button class="btn-icon" onclick='app.openModal("receita", ${JSON.stringify(r)})'>✏️</button>
+                                            <button class="btn-icon" onclick="app.deleteItem('receita', ${r.id})">🗑️</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="card" style="background:#fef2f2; border-color:#fecaca">
+                        <div class="list-header">
+                            <div>
+                                <div style="font-size:14px; color:#6b7280">Despesas do mês</div>
+                                <div style="font-size:24px; font-weight:bold; color:#dc2626">
+                                    ${this.formatCurrency(this.calcularDespesasMes())}
+                                </div>
+                            </div>
+                            <button class="btn-add" style="background:#dc2626" onclick="app.openModal('despesa')">+</button>
+                        </div>
+                    </div>
+
+                    ${despesasMes.length > 0 ? `
+                        <div class="card">
+                            <h3 style="margin-bottom:15px">💸 Despesas</h3>
+                            ${despesasMes.map(d => `
+                                <div class="item" style="background:${d.pago ? '#f3f4f6' : '#fef2f2'}; border-color:${d.pago ? '#d1d5db' : '#fecaca'}">
+                                    <div class="item-info">
+                                        <h4 style="${d.pago ? 'text-decoration:line-through; color:#6b7280' : ''}">
+                                            ${d.descricao} ${d.pago ? '✅' : ''}
+                                        </h4>
+                                        <p>${d.categoria} • ${new Date(d.data).toLocaleDateString('pt-BR')}</p>
+                                    </div>
+                                    <div style="text-align:right">
+                                        <div class="item-amount" style="color:${d.pago ? '#6b7280' : '#dc2626'}">
+                                            ${this.formatCurrency(d.valor)}
+                                        </div>
+                                        <div class="item-actions">
+                                            <button class="btn-icon" onclick="app.togglePagamento(${d.id})">
+                                                ${d.pago ? '❌' : '✅'}
+                                            </button>
+                                            <button class="btn-icon" onclick='app.openModal("despesa", ${JSON.stringify(d)})'>✏️</button>
+                                            <button class="btn-icon" onclick="app.deleteItem('despesa', ${d.id})">🗑️</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+            }
+
+            renderInvestimentos() {
+                return `
+                    <div class="card" style="background:linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); color:white; border:none">
+                        <div style="margin-bottom:15px">
+                            <div style="font-size:14px; opacity:0.9">Total Investido</div>
+                            <div style="font-size:36px; font-weight:bold; margin:10px 0">
+                                ${this.formatCurrency(this.calcularInvestimentosTotal())}
+                            </div>
+                        </div>
+                        <button class="btn-primary" style="background:white; color:#7c3aed; width:auto; padding:10px 20px"
+                                onclick="app.openModal('investimento')">
+                            + Novo Investimento
+                        </button>
+                    </div>
+
+                    ${this.dados.investimentos.map(inv => `
+                        <div class="card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:15px">
+                                <div>
+                                    <h3 style="font-size:18px; margin-bottom:4px">${inv.nome}</h3>
+                                    <p style="color:#6b7280; font-size:14px">${inv.tipo}</p>
+                                </div>
+                                <div style="display:flex; gap:8px">
+                                    <button class="btn-icon" onclick='app.openModal("investimento", ${JSON.stringify(inv)})'>✏️</button>
+                                    <button class="btn-icon" onclick="app.deleteItem('investimento', ${inv.id})">🗑️</button>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between">
+                                <div>
+                                    <div style="font-size:14px; color:#6b7280">Valor Investido</div>
+                                    <div style="font-size:24px; font-weight:bold">${this.formatCurrency(inv.valor)}</div>
+                                </div>
+                                <div style="text-align:right; color:${inv.rendimento >= 0 ? '#16a34a' : '#dc2626'}">
+                                    <div style="font-size:14px">Rendimento</div>
+                                    <div style="font-size:20px; font-weight:bold">
+                                        ${inv.rendimento >= 0 ? '📈' : '📉'} ${inv.rendimento.toFixed(2)}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            renderRelatorios() {
+                const saldoMensal = this.calcularReceitasMes() - this.calcularDespesasMes();
+                const categorias = [...new Set(this.dados.despesas.map(d => d.categoria))];
+
+                return `
+                    <h2 style="font-size:24px; font-weight:bold; margin-bottom:20px">📊 Relatórios</h2>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px">Resumo Mensal</h3>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                            <span style="color:#6b7280">Receitas</span>
+                            <span style="font-weight:bold; color:#16a34a">${this.formatCurrency(this.calcularReceitasMes())}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                            <span style="color:#6b7280">Despesas</span>
+                            <span style="font-weight:bold; color:#dc2626">-${this.formatCurrency(this.calcularDespesasMes())}</span>
+                        </div>
+                        <div style="border-top:1px solid #e5e7eb; padding-top:10px; display:flex; justify-content:space-between">
+                            <span style="font-weight:600">Saldo</span>
+                            <span style="font-weight:bold; font-size:20px; color:${saldoMensal >= 0 ? '#16a34a' : '#dc2626'}">
+                                ${this.formatCurrency(saldoMensal)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px">Distribuição de Despesas</h3>
+                        ${categorias.map(cat => {
+                            const total = this.dados.despesas.filter(d => d.categoria === cat).reduce((acc, d) => acc + d.valor, 0);
+                            const porcentagem = (total / this.calcularDespesasMes() * 100) || 0;
+                            return `
+                                <div style="margin-bottom:15px">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:14px">
+                                        <span style="color:#6b7280">${cat}</span>
+                                        <span style="font-weight:500">${this.formatCurrency(total)}</span>
+                                    </div>
+                                    <div style="width:100%; height:8px; background:#e5e7eb; border-radius:4px; overflow:hidden">
+                                        <div style="width:${porcentagem}%; height:100%; background:#2563eb; border-radius:4px"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:15px">Patrimônio</h3>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                            <span style="color:#6b7280">Contas</span>
+                            <span style="font-weight:bold">${this.formatCurrency(this.calcularSaldoTotal())}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                            <span style="color:#6b7280">Investimentos</span>
+                            <span style="font-weight:bold">${this.formatCurrency(this.calcularInvestimentosTotal())}</span>
+                        </div>
+                        <div style="border-top:1px solid #e5e7eb; padding-top:10px; display:flex; justify-content:space-between">
+                            <span style="font-weight:600">Total</span>
+                            <span style="font-weight:bold; font-size:20px; color:#2563eb">
+                                ${this.formatCurrency(this.calcularSaldoTotal() + this.calcularInvestimentosTotal())}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderModal() {
+                if (!this.currentModal) return '';
+
+                const tipos = {
+                    receita: 'Receita',
+                    despesa: 'Despesa',
+                    conta: 'Conta Bancária',
+                    cartao: 'Cartão',
+                    investimento: 'Investimento'
+                };
+
+                let formFields = '';
+                const item = this.editingItem || {};
+
+                if (this.currentModal === 'receita' || this.currentModal === 'despesa') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" name="descricao" value="${item.descricao || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor</label>
+                            <input type="number" name="valor" step="0.01" value="${item.valor || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Data</label>
+                            <input type="date" name="data" value="${item.data || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <input type="text" name="categoria" value="${item.categoria || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Conta</label>
+                            <select name="contaId" required>
+                                <option value="">Selecione</option>
+                                ${this.dados.contas.map(c => `
+                                    <option value="${c.id}" ${item.contaId === c.id ? 'selected' : ''}>${c.nome}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" name="recorrente" id="recorrente" ${item.recorrente ? 'checked' : ''}>
+                            <label for="recorrente">Recorrente</label>
+                        </div>
+                    `;
+                } else if (this.currentModal === 'conta') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" name="nome" value="${item.nome || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Saldo</label>
+                            <input type="number" name="saldo" step="0.01" value="${item.saldo || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select name="tipo" required>
+                                <option value="">Selecione</option>
+                                <option value="corrente" ${item.tipo === 'corrente' ? 'selected' : ''}>Corrente</option>
+                                <option value="poupanca" ${item.tipo === 'poupanca' ? 'selected' : ''}>Poupança</option>
+                                <option value="investimento" ${item.tipo === 'investimento' ? 'selected' : ''}>Investimento</option>
+                            </select>
+                        </div>
+                    `;
+                } else if (this.currentModal === 'cartao') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" name="nome" value="${item.nome || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Limite</label>
+                            <input type="number" name="limite" step="0.01" value="${item.limite || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fatura</label>
+                            <input type="number" name="fatura" step="0.01" value="${item.fatura || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Vencimento</label>
+                            <input type="date" name="vencimento" value="${item.vencimento || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Últimos 4 dígitos</label>
+                            <input type="text" name="ultimos4" maxlength="4" value="${item.ultimos4 || ''}" required>
+                        </div>
+                    `;
+                } else if (this.currentModal === 'investimento') {
+                    formFields = `
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" name="nome" value="${item.nome || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor</label>
+                            <input type="number" name="valor" step="0.01" value="${item.valor || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rendimento (%)</label>
+                            <input type="number" name="rendimento" step="0.01" value="${item.rendimento || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select name="tipo" required>
+                                <option value="">Selecione</option>
+                                <option value="Renda Fixa" ${item.tipo === 'Renda Fixa' ? 'selected' : ''}>Renda Fixa</option>
+                                <option value="Renda Variável" ${item.tipo === 'Renda Variável' ? 'selected' : ''}>Renda Variável</option>
+                                <option value="Fundos" ${item.tipo === 'Fundos' ? 'selected' : ''}>Fundos</option>
+                                <option value="Criptomoedas" ${item.tipo === 'Criptomoedas' ? 'selected' : ''}>Criptomoedas</option>
+                            </select>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="modal" onclick="if(event.target === this) app.closeModal()">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2>${this.editingItem ? 'Editar' : 'Nova'} ${tipos[this.currentModal]}</h2>
+                                <button class="btn-close" onclick="app.closeModal()">×</button>
+                            </div>
+                            <form onsubmit="app.handleSubmit(event, '${this.currentModal}')">
+                                ${formFields}
+                                <div class="modal-buttons">
+                                    <button type="button" class="btn-secondary" onclick="app.closeModal()">Cancelar</button>
+                                    <button type="submit" class="btn-primary">${this.editingItem ? 'Salvar' : 'Adicionar'}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            render() {
+                const app = document.getElementById('app');
+                
+                if (!this.autenticado) {
+                    app.innerHTML = this.renderLogin();
+                    return;
+                }
+
+                let content = '';
+                switch(this.activeTab) {
+                    case 'home': content = this.renderHome(); break;
+                    case 'transacoes': content = this.renderTransacoes(); break;
+                    case 'investimentos': content = this.renderInvestimentos(); break;
+                    case 'relatorios': content = this.renderRelatorios(); break;
+                }
+
+                app.innerHTML = `
+                    <div class="container">
+                        <div class="header">
+                            <h1>💰 Minhas Finanças</h1>
+                            <button class="btn-logout" onclick="app.handleLogout()">Sair</button>
+                        </div>
+                        <div class="content">${content}</div>
+                        <div class="bottom-nav">
+                            <button class="nav-item ${this.activeTab === 'home' ? 'active' : ''}" 
+                                    onclick="app.activeTab = 'home'; app.render()">
+                                <div class="nav-icon">🏠</div>Início
+                            </button>
+                            <button class="nav-item ${this.activeTab === 'transacoes' ? 'active' : ''}" 
+                                    onclick="app.activeTab = 'transacoes'; app.render()">
+                                <div class="nav-icon">💸</div>Transações
+                            </button>
+                            <button class="nav-item ${this.activeTab === 'investimentos' ? 'active' : ''}" 
+                                    onclick="app.activeTab = 'investimentos'; app.render()">
+                                <div class="nav-icon">📈</div>Investimentos
+                            </button>
+                            <button class="nav-item ${this.activeTab === 'relatorios' ? 'active' : ''}" 
+                                    onclick="app.activeTab = 'relatorios'; app.render()">
+                                <div class="nav-icon">📊</div>Relatórios
+                            </button>
+                        </div>
+                        ${this.renderModal()}
+                    </div>
+                `;
+            }
+        }
+
+        const app = new FinancasApp();
+    </script>
+</body>
+</html>
